@@ -42,7 +42,7 @@ public struct LibraryHeroCard: View {
             eyebrow: "Due today",
             bigNumber: "\(data.totalDue)",
             subtitle: subtitleText,
-            background: heroGradient,
+            background: .surface,
             decoration: {
                 StreakBadge(days: data.streak)
                     .redacted(reason: activityPending ? .placeholder : [])
@@ -56,7 +56,7 @@ public struct LibraryHeroCard: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
-                    .tint(.white.opacity(0.22))
+                    .tint(palette.accent)
                     .foregroundStyle(.white)
                     .disabled(data.totalDue == 0)
 
@@ -71,14 +71,6 @@ public struct LibraryHeroCard: View {
     private var subtitleText: String {
         "cards across \(data.deckCount) deck\(data.deckCount == 1 ? "" : "s")"
     }
-
-    private var heroGradient: AmgiCardBackground {
-        .gradient(
-            start: palette.accent,
-            end: Color(red: 0.37, green: 0.36, blue: 0.91), // #5E5CE6 Apple indigo
-            angle: .degrees(155)
-        )
-    }
 }
 
 // MARK: - Streak pill
@@ -86,19 +78,26 @@ public struct LibraryHeroCard: View {
 private struct StreakBadge: View {
     let days: Int
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         if days > 0 {
             HStack(spacing: 4) {
                 Image(systemName: "flame.fill")
                     .amgiFont(size: 12, weight: .bold, relativeTo: .footnote)
+                    .foregroundStyle(palette.warning)
                 Text("\(days)")
                     .amgiFont(size: 14, weight: .semibold, relativeTo: .footnote)
                     .monospacedDigit()
+                    .foregroundStyle(palette.textPrimary)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .foregroundStyle(.white)
-            .background(.white.opacity(0.22), in: Capsule())
+            .background(palette.surfaceElevated, in: Capsule())
+            .overlay {
+                Capsule()
+                    .strokeBorder(palette.separator, lineWidth: 1)
+            }
         }
     }
 }
@@ -107,6 +106,8 @@ private struct StreakBadge: View {
 
 private struct SparklineBars: View {
     let values: [Int]
+
+    @Environment(\.palette) private var palette
 
     var body: some View {
         let maxValue = max(values.max() ?? 0, 1)
@@ -117,7 +118,7 @@ private struct SparklineBars: View {
                     // the 4pt floor otherwise renders 0 and 1 identically, and
                     // an all-zero series as 14 stubs that read as real data.
                     RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                        .fill(.white.opacity(value == 0 ? 0.18 : 0.55))
+                        .fill(palette.textPrimary.opacity(value == 0 ? 0.12 : 0.4))
                         .frame(height: value == 0
                                ? 2
                                : max(4, geo.size.height * CGFloat(value) / CGFloat(maxValue)))

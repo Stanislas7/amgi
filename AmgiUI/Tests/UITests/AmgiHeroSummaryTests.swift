@@ -24,6 +24,17 @@ struct AmgiHeroSummaryTests {
         )
     }
 
+    @Test func buildsWithSurfaceBackground() {
+        _ = AmgiHeroSummary(
+            eyebrow: "Due today",
+            bigNumber: "42",
+            subtitle: "cards across 2 decks",
+            background: .surface,
+            decoration: { EmptyView() },
+            footer: { EmptyView() }
+        )
+    }
+
     @Test func buildsWithNoEyebrowOrSubtitle() {
         _ = AmgiHeroSummary(
             eyebrow: nil,

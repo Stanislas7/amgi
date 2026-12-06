@@ -8,10 +8,11 @@
 public import SwiftUI
 import Theme
 
-/// Library-hero card: gradient background, eyebrow + big numeral +
+/// Library-hero card: card background, eyebrow + big numeral +
 /// subtitle stacked on the left, optional decoration (sparkline/badge)
-/// trailing, optional footer (CTA button or extra row). Foreground text
-/// is white — caller picks a background that has enough contrast.
+/// trailing, optional footer (CTA button or extra row). Uses palette text
+/// tokens on `.surface`/`.surfaceElevated` backgrounds and white text on
+/// saturated `.solid`/`.gradient` fills.
 ///
 /// Built on `AmgiCard` for chrome (corner + shadow + padding). Other
 /// surfaces (Deck-detail tile, Stats streak) compose `AmgiCard` directly
@@ -50,15 +51,15 @@ public struct AmgiHeroSummary<Decoration: View, Footer: View>: View {
                         if let eyebrow {
                             Text(eyebrow.uppercased())
                                 .amgiFont(size: 13, weight: .semibold, tracking: 0.4, relativeTo: .footnote)
-                                .foregroundStyle(.white.opacity(0.8))
+                                .foregroundStyle(eyebrowColor)
                         }
                         Text(bigNumber)
                             .amgiFont(size: 56, weight: .bold, tracking: -1.2, relativeTo: .largeTitle)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(bigNumberColor)
                         if let subtitle {
                             Text(subtitle)
                                 .amgiFont(size: 15, weight: .regular, relativeTo: .subheadline)
-                                .foregroundStyle(.white.opacity(0.85))
+                                .foregroundStyle(subtitleColor)
                         }
                     }
                     .layoutPriority(1)
@@ -68,5 +69,26 @@ public struct AmgiHeroSummary<Decoration: View, Footer: View>: View {
                 footer()
             }
         }
+    }
+
+    private var usesSurfacePalette: Bool {
+        switch background {
+        case .surface, .surfaceElevated:
+            return true
+        case .solid, .gradient:
+            return false
+        }
+    }
+
+    private var eyebrowColor: Color {
+        usesSurfacePalette ? palette.textSecondary : .white.opacity(0.8)
+    }
+
+    private var bigNumberColor: Color {
+        usesSurfacePalette ? palette.textPrimary : .white
+    }
+
+    private var subtitleColor: Color {
+        usesSurfacePalette ? palette.textSecondary : .white.opacity(0.85)
     }
 }
